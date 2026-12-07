@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenWay</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #0b1020;
+  color: white;
+}
+
+header {
+  padding: 22px;
+  background: #151c30;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  color: #00e5ff;
+  font-size: 26px;
+  font-weight: bold;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin-left: 15px;
+}
+
+.hero {
+  text-align: center;
+  padding: 100px 20px;
+}
+
+.hero h1 {
+  font-size: 42px;
+  margin-bottom: 18px;
+}
+
+.hero p {
+  color: #b9c2d9;
+  font-size: 17px;
+  margin-bottom: 28px;
+}
+
+button {
+  background: #00d9ff;
+  color: #06101c;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 25px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#explore {
+  padding: 50px 20px;
+  text-align: center;
+}
+
+#explore h2 {
+  font-size: 30px;
+  color: #00d9ff;
+  margin-bottom: 15px;
+}
+
+.search-box {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 25px auto;
+  max-width: 500px;
+  padding: 0 15px;
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 25px;
+  border: 1px solid #00d9ff;
+  background: #151f35;
+  color: white;
+  outline: none;
+}
+
+.explore-card {
+  background: #151f35;
+  border: 1px solid #00d9ff;
+  border-radius: 16px;
+  padding: 25px;
+  margin: 20px auto;
+  max-width: 500px;
+}
+
+.explore-card h3 {
+  color: #00d9ff;
+  margin-bottom: 10px;
+}
+
+#results {
+  margin-top: 20px;
+  color: #b9c2d9;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">OpenWay</div>
+  <nav>
+    <a href="#">Home</a>
+    <a href="#about">About</a>
+    <a href="#explore">Explore</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Welcome to OpenWay</h1>
+  <p>Explore the world. Discover new possibilities.</p>
+  <button onclick="document.getElementById('placeSearch').focus()">
+    Get Started
+  </button>
+</section>
+
+<section id="explore">
+  <h2>Explore Accessible Places</h2>
+
+  <div class="search-box">
+    <input
+      type="text"
+      id="placeSearch"
+      placeholder="Search hospitals, schools, ATMs..."
+    >
+    <button id="searchButton">Search</button>
+  </div>
+
+  <div id="results"></div>
+
+  <p>Discover useful places, facilities and services around you.</p>
+
+  <div class="explore-card">
+    <h3>Explore Nearby Places</h3>
+    <p>Discover nearby parks, shops, hospitals and other useful places.</p>
+  </div>
+
+  <div class="explore-card" id="about">
+    <h3>Accessibility Information</h3>
+    <p>Check wheelchair access, ramps, lifts, parking and washroom facilities.</p>
+  </div>
+
+  <div class="explore-card">
+    <h3>Public Facilities</h3>
+    <p>Find public toilets, drinking water, hospitals and parking nearby.</p>
+  </div>
+</section>
+
+<script>
+document.getElementById("searchButton").addEventListener("click", function() {
+
+  let searchText = document.getElementById("placeSearch").value.trim();
+  let results = document.getElementById("results");
+
+  results.innerHTML = "";
+
+  if (searchText === "") {
+    results.innerHTML = "Please enter a place name.";
+    return;
+  }
+
+  if (!navigator.geolocation) {
+    results.innerHTML = "Location is not supported by your browser.";
+    return;
+  }
+
+  results.innerHTML = "Getting your current location...";
+
+  navigator.geolocation.getCurrentPosition(
+
+    function(position) {
+
+      let latitude = position.coords.latitude;
+      let longitude = position.coords.longitude;
+
+      let mapURL =
+        "https://www.google.com/maps/search/" +
+        encodeURIComponent(searchText) +
+        "/@" + latitude + "," + longitude + ",14z";
+
+      results.innerHTML =
+        "Opening Google Maps near your current location...";
+
+      window.open(mapURL, "_blank");
+
+    },
+
+    function(error) {
+
+      if (error.code === 1) {
+        results.innerHTML = "Please allow location permission to search nearby places.";
+      } else if (error.code === 2) {
+        results.innerHTML = "Your current location is unavailable. Please try again.";
+      } else {
+        results.innerHTML = "Location request timed out. Please try again.";
+      }
+
+    },
+
+    {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 0
+    }
+
+  );
+
+});
+</script>
+
+</body>
+</html>
